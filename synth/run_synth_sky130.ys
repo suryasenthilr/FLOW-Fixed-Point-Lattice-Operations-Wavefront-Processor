@@ -1,0 +1,23 @@
+# Yosys Synthesis Script for FLOW Full-Scale (K=4 Lanes, GRID_W=64) on SkyWater 130nm HD
+read_verilog -sv /mnt/c/Users/surya/OneDrive/Documents/COLLEGE_RESEARCH/flow-processor/rtl/bb_unit.v
+read_verilog -sv /mnt/c/Users/surya/OneDrive/Documents/COLLEGE_RESEARCH/flow-processor/rtl/lbm_ceu.v
+read_verilog -sv /mnt/c/Users/surya/OneDrive/Documents/COLLEGE_RESEARCH/flow-processor/rtl/stream_window.v
+read_verilog -sv /mnt/c/Users/surya/OneDrive/Documents/COLLEGE_RESEARCH/flow-processor/rtl/flow_top.v
+
+synth -top flow_top
+
+# Map FFs & combinational logic hierarchically (lbm_ceu mapped once, 4x faster)
+dfflibmap -liberty /opt/orfs/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib \
+          -dont_use *probe* -dont_use *lpflow*
+abc -fast -D 10000 \
+    -liberty /opt/orfs/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib \
+    -dont_use *probe* -dont_use *lpflow*
+
+flatten
+setundef -zero
+hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+splitnets -ports
+opt_clean -purge
+
+stat -liberty /opt/orfs/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr -noexpr /mnt/c/Users/surya/OneDrive/Documents/COLLEGE_RESEARCH/flow-processor/synth/flow_sky130_netlist.v

@@ -1,0 +1,9 @@
+# Large binary EDA databases & >100MB stream/DEF files (kept locally)
+synth/asap7_libs/
+pnr/*.odb
+pnr/*.def
+pnr/*.gds
+pnr/route_drc_*.rpt
+sim/*.vvp
+sim/*.vcd
+__pycache__/
